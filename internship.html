@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internships</title>
+    <style>
+        /* Internship Section Styles */
+        :root {
+            --primary: #0a192f;
+            --secondary: #112240;
+            --accent: #64ffda;
+            --text-primary: #ccd6f6;
+            --text-secondary: #8892b0;
+            --highlight: #1e2a3a;
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .internship-section {
+            padding: 5rem 2rem;
+            background: var(--primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .section-title {
+            color: var(--accent);
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-subtitle {
+            color: var(--text-secondary);
+        }
+
+        .internship-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .internship-card {
+            background: var(--secondary);
+            border: 1px solid var(--highlight);
+            border-radius: 8px;
+            padding: 2rem;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .internship-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+            box-shadow: 0 15px 30px rgba(100, 255, 218, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        .company-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            background: var(--highlight);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            font-size: 1.5rem;
+            font-weight: bold;
+            border: 1px solid var(--accent);
+        }
+
+        .internship-duration {
+            background: rgba(100, 255, 218, 0.1);
+            color: var(--accent);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .card-body {
+            margin-bottom: 1.5rem;
+        }
+
+        .internship-role {
+            color: var(--text-primary);
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .company-name {
+            color: var(--accent);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .internship-description {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tech-tag {
+            background: rgba(100, 255, 218, 0.1);
+            color: var(--accent);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .achievement-count {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .achievement-icon {
+            color: var(--accent);
+        }
+
+        .view-details {
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+
+        .view-details:hover {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 25, 47, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .internship-modal {
+            background: var(--secondary);
+            border: 1px solid var(--accent);
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+            position: relative;
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 0 40px rgba(100, 255, 218, 0.2);
+        }
+
+        .modal-overlay.active .internship-modal {
+            transform: translateY(0);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 101;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .modal-company-logo {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            background: var(--highlight);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            font-size: 2rem;
+            font-weight: bold;
+            border: 1px solid var(--accent);
+        }
+
+        .modal-header-content h3 {
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-header-content p {
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-duration {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .modal-body {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .modal-description {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-achievements {
+            margin-bottom: 2rem;
+        }
+
+        .modal-achievements h4 {
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .achievements-list {
+            list-style: none;
+        }
+
+        .achievements-list li {
+            color: var(--text-secondary);
+            margin-bottom: 0.8rem;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .achievements-list li::before {
+            content: '▹';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+
+        .modal-sidebar {
+            background: var(--highlight);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        .sidebar-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .sidebar-section h4 {
+            color: var(--accent);
+            margin-bottom: 0.8rem;
+        }
+
+        .sidebar-section p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .modal-tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        /* Background Elements */
+        .grid-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(100, 255, 218, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(100, 255, 218, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .internship-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-body {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-header {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <section class="internship-section">
+        <div class="grid-overlay"></div>
+        
+        <div class="section-header">
+            <h2 class="section-title">Internship Experience</h2>
+            <p class="section-subtitle">Hands-on industry experience in cutting-edge technologies</p>
+        </div>
+        
+        <div class="internship-grid">
+            <!-- Internship Card 1 -->
+            <div class="internship-card" data-internship="1">
+                <div class="card-header">
+                    <div class="company-logo">EB</div>
+                    <span class="internship-duration">Sep 2025 - Present</span>
+                </div>
+                <div class="card-body">
+                    <h3 class="internship-role">Frontend Developer Intern</h3>
+                    <p class="company-name">EasyBytes Solution</p>
+                    <p class="internship-description">Developed responsive web applications using React.js and modern CSS frameworks. Collaborated with UX designers to implement pixel-perfect interfaces.</p>
+                    <div class="tech-stack">
+                        <span class="tech-tag">React</span>
+                        <span class="tech-tag">JavaScript</span>
+                        <span class="tech-tag">CSS3</span>
+                        <span class="tech-tag">NodeJS</span>
+                        <span class="tech-tag">ExpressJS</span>
+                        <span class="tech-tag">MongoDB</span>
+                        <span class="tech-tag">Vite</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="achievement-count">
+                        <span class="achievement-icon">✓</span>
+                        <span>2 Major Projects</span>
+                    </div>
+                    <!-- <button class="view-details">View Details</button> -->
+                </div>
+            </div>
+            
+            <!-- Internship Card 2 -->
+            <div class="internship-card" data-internship="2">
+                <div class="card-header">
+                    <div class="company-logo">AC</div>
+                    <span class="internship-duration">Jan 2020 - Mar 2020</span>
+                </div>
+                <div class="card-body">
+                    <h3 class="internship-role">Teaching Assistant</h3>
+                    <p class="company-name">Akshnil Computer Center</p>
+                    <p class="internship-description">Worked as a Trainee Teacher for 2 months under the Global Foundation Scholarship Program at Akshnil Computers. Assisted in teaching computer fundamentals and supported students in developing practical skills.</p>
+                    <div class="tech-stack">
+                        <span class="tech-tag">Mentoring</span>
+                        <span class="tech-tag">Computer fundamentals</span>
+                        <span class="tech-tag">C programming</span>
+                        <span class="tech-tag">Hardware</span>
+                         
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="achievement-count">
+                        <span class="achievement-icon">✓</span>
+                        <span> Teaching Experience</span>
+                    </div>
+                    <button class="view-details">View Details</button>
+                </div>
+            </div>
+            
+            <!-- Internship Card 3 -->
+            <div class="internship-card" data-internship="3">
+                <div class="card-header">
+                    <div class="company-logo">Ss</div>
+                    <span class="internship-duration">June 2025- Sep 2025</span>
+                </div>
+                <div class="card-body">
+                    <h3 class="internship-role">Product development Trainee</h3>
+                    <p class="company-name">StemSage Pvt ltd</p>
+                    <p class="internship-description">As an trainee, gained hands-on experience in developing IoT solutions across multiple domains, working on hardware-software integration, prototyping, and practical implementation of IoT technologies.</p>
+                    <div class="tech-stack">
+                        <span class="tech-tag">IOT</span>
+                        <span class="tech-tag">Communication</span>
+                        <span class="tech-tag">Prototyping</span>
+                        <span class="tech-tag">User Research</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="achievement-count">
+                        <span class="achievement-icon">✓</span>
+                        <span>2+ IOT Projects</span>
+                    </div>
+                    <button class="view-details">View Details</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Modal for Internship Details -->
+        <div class="modal-overlay">
+            <div class="internship-modal">
+                <button class="close-modal">&times;</button>
+                <div class="modal-content">
+                    <!-- Content will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Internship data
+        // const internships = {
+        //     1: {
+        //         company: "TechCorp Solutions",
+        //         role: "Frontend Developer Intern",
+        //         duration: "May 2023 - August 2023",
+        //         logo: "TC",
+        //         description: "As a Frontend Developer Intern at TechCorp Solutions, I was responsible for developing responsive web applications using React.js and modern CSS frameworks. I collaborated closely with UX designers to implement pixel-perfect interfaces that enhanced user experience and engagement.",
+        //         achievements: [
+        //             "Developed 5+ responsive web applications using React.js and modern CSS frameworks",
+        //             "Improved application performance by 30% through code optimization and lazy loading",
+        //             "Collaborated with UX designers to implement pixel-perfect interfaces",
+        //             "Participated in agile development processes and code reviews",
+        //             "Integrated RESTful APIs and implemented state management with Redux"
+        //         ],
+        //         techStack: ["React", "JavaScript", "CSS3", "Git", "Redux", "REST APIs"],
+        //         location: "San Francisco, CA (Remote)",
+        //         supervisor: "Sarah Johnson, Senior Frontend Developer"
+        //     },
+        //     2: {
+        //         company: "DataInsights Inc",
+        //         role: "Full Stack Developer Intern",
+        //         duration: "June 2022 - September 2022",
+        //         logo: "DI",
+        //         description: "During my internship at DataInsights Inc, I worked on both frontend and backend components of a data analytics platform. I built RESTful APIs and implemented interactive data visualization dashboards that helped clients make data-driven decisions.",
+        //         achievements: [
+        //             "Built RESTful APIs using Node.js and Express for data processing",
+        //             "Implemented interactive data visualization dashboards using D3.js",
+        //             "Designed and optimized MongoDB database schemas",
+        //             "Reduced API response time by 40% through query optimization",
+        //             "Collaborated with data scientists to implement machine learning models"
+        //         ],
+        //         techStack: ["Node.js", "Express", "MongoDB", "D3.js", "Python", "REST APIs"],
+        //         location: "New York, NY (Hybrid)",
+        //         supervisor: "Michael Chen, Lead Full Stack Developer"
+        //     },
+        //     3: {
+        //         company: "CreativeWeb Studio",
+        //         role: "UI/UX Design Intern",
+        //         duration: "January 2022 - April 2022",
+        //         logo: "CW",
+        //         description: "As a UI/UX Design Intern at CreativeWeb Studio, I was involved in the complete design process from research to final implementation. I created wireframes, prototypes, and conducted user testing sessions to ensure optimal user experiences.",
+        //         achievements: [
+        //             "Designed user interfaces for 8+ mobile and web applications",
+        //             "Created wireframes and interactive prototypes using Figma and Adobe XD",
+        //             "Conducted user research and testing sessions with 50+ participants",
+        //             "Improved user satisfaction scores by 25% through iterative design improvements",
+        //             "Collaborated with developers to ensure design implementation fidelity"
+        //         ],
+        //         techStack: ["Figma", "Adobe XD", "Prototyping", "User Research", "Wireframing"],
+        //         location: "Austin, TX (On-site)",
+        //         supervisor: "Emily Rodriguez, Senior UI/UX Designer"
+        //     }
+        // };
+
+        // DOM Elements
+        const modalOverlay = document.querySelector('.modal-overlay');
+        const closeModalBtn = document.querySelector('.close-modal');
+        const modalContent = document.querySelector('.modal-content');
+        const viewDetailsBtns = document.querySelectorAll('.view-details');
+
+        // Open modal with internship details
+        viewDetailsBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const internshipCard = this.closest('.internship-card');
+                const internshipId = internshipCard.getAttribute('data-internship');
+                const internship = internships[internshipId];
+                
+                if (internship) {
+                    populateModal(internship);
+                    modalOverlay.classList.add('active');
+                    document.body.style.overflow = 'hidden'; // Prevent scrolling
+                }
+            });
+        });
+
+        // Close modal
+        closeModalBtn.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', function(e) {
+            if (e.target === modalOverlay) {
+                closeModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && modalOverlay.classList.contains('active')) {
+                closeModal();
+            }
+        });
+
+        // Functions
+        function populateModal(internship) {
+            modalContent.innerHTML = `
+                <div class="modal-header">
+                    <div class="modal-company-logo">${internship.logo}</div>
+                    <div class="modal-header-content">
+                        <h3>${internship.role}</h3>
+                        <p>${internship.company}</p>
+                        <span class="modal-duration">${internship.duration}</span>
+                    </div>
+                </div>
+                
+                <div class="modal-body">
+                    <div class="modal-main">
+                        <p class="modal-description">${internship.description}</p>
+                        
+                        <div class="modal-achievements">
+                            <h4>Key Achievements</h4>
+                            <ul class="achievements-list">
+                                ${internship.achievements.map(achievement => `<li>${achievement}</li>`).join('')}
+                            </ul>
+                        </div>
+                        
+                        <div class="modal-tech-stack">
+                            ${internship.techStack.map(tech => `<span class="tech-tag">${tech}</span>`).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="modal-sidebar">
+                        <div class="sidebar-section">
+                            <h4>Location</h4>
+                            <p>${internship.location}</p>
+                        </div>
+                        
+                        <div class="sidebar-section">
+                            <h4>Supervisor</h4>
+                            <p>${internship.supervisor}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function closeModal() {
+            modalOverlay.classList.remove('active');
+            document.body.style.overflow = 'auto'; // Re-enable scrolling
+        }
+    </script>
+</body>
+</html>
